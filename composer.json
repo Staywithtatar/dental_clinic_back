@@ -1,0 +1,62 @@
+{
+    "name": "dental-clinic/management-system",
+    "description": "Dental Clinic Management System API - ระบบจัดการคลินิกทันตกรรมที่ครอบคลุมและสมบูรณ์",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Dental Clinic Development Team",
+            "email": "dev@dentalclinic.com"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^9.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "DentalClinic\\": "src/"
+        },
+        "files": [
+            "autoload.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DentalClinic\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "start": "php -S localhost:8000 -t .",
+        "install-db": "mysql -u root -p dental_clinic < database/Databaselastup.sql"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
+    "keywords": [
+        "dental",
+        "clinic",
+        "management",
+        "api",
+        "php",
+        "mysql",
+        "jwt",
+        "restful"
+    ],
+    "homepage": "https://github.com/dental-clinic/management-system",
+    "support": {
+        "email": "support@dentalclinic.com",
+        "issues": "https://github.com/dental-clinic/management-system/issues",
+        "source": "https://github.com/dental-clinic/management-system"
+    }
+}

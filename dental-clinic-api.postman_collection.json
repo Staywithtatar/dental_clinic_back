@@ -1,0 +1,990 @@
+{
+  "info": {
+    "name": "Dental Clinic API",
+    "description": "RESTful API Backend for Dental Clinic Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost/backend",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register Patient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"patient01\",\n  \"email\": \"patient@test.com\",\n  \"password\": \"Password123\",\n  \"name\": \"ผู้ป่วยทดสอบ\",\n  \"phone\": \"0812345678\",\n  \"date_of_birth\": \"1990-01-01\",\n  \"gender\": \"male\",\n  \"address\": \"123 ถนนทดสอบ กรุงเทพฯ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"patient01\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.success && response.data.tokens) {",
+                  "        pm.collectionVariables.set('access_token', response.data.tokens.access_token);",
+                  "        pm.collectionVariables.set('refresh_token', response.data.tokens.refresh_token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"current_password\": \"Password123\",\n  \"new_password\": \"NewPassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/change-password",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{refresh_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/refresh-token",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "refresh-token"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Patients",
+      "item": [
+        {
+          "name": "Get All Patients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/patients?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Patient by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/patients/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Patient",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ผู้ป่วยทดสอบ (แก้ไข)\",\n  \"phone\": \"0812345679\",\n  \"address\": \"456 ถนนทดสอบใหม่ กรุงเทพฯ\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/patients/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Patient Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/patients/1/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients", "1", "appointments"]
+            }
+          }
+        },
+        {
+          "name": "Get Patient Treatments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/patients/1/treatments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients", "1", "treatments"]
+            }
+          }
+        },
+        {
+          "name": "Search Patients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/patients/search?q=ทดสอบ",
+              "host": ["{{base_url}}"],
+              "path": ["api", "patients", "search"],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ทดสอบ"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dentists",
+      "item": [
+        {
+          "name": "Get All Dentists",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists"]
+            }
+          }
+        },
+        {
+          "name": "Get Dentist by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1"]
+            }
+          }
+        },
+        {
+          "name": "Update Dentist",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"ทพ.ทดสอบ (แก้ไข)\",\n  \"phone\": \"0812345679\",\n  \"specialization\": \"ทันตกรรมทั่วไป\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Dentist Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1", "appointments"]
+            }
+          }
+        },
+        {
+          "name": "Get Dentist Performance",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1/performance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1", "performance"]
+            }
+          }
+        },
+        {
+          "name": "Get Today Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1/today",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1", "today"]
+            }
+          }
+        },
+        {
+          "name": "Get Pending Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dentists/1/pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dentists", "1", "pending"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Get All Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/appointments?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Appointment by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Appointment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_id\": 1,\n  \"appointment_date\": \"2025-10-20\",\n  \"appointment_time\": \"10:00:00\",\n  \"notes\": \"ต้องการตรวจสุขภาพฟันทั่วไป\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments"]
+            }
+          }
+        },
+        {
+          "name": "Update Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_date\": \"2025-10-21\",\n  \"appointment_time\": \"11:00:00\",\n  \"notes\": \"เปลี่ยนเวลานัดหมาย\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Appointment",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Assign Appointment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dentist_id\": 1\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1/assign",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1", "assign"]
+            }
+          }
+        },
+        {
+          "name": "Confirm Appointment",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1/confirm",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1", "confirm"]
+            }
+          }
+        },
+        {
+          "name": "Start Treatment",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1/start",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1", "start"]
+            }
+          }
+        },
+        {
+          "name": "Complete Appointment",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/1/complete",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "1", "complete"]
+            }
+          }
+        },
+        {
+          "name": "Get Pending Appointments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/pending",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "pending"]
+            }
+          }
+        },
+        {
+          "name": "Get My Cases",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/my-cases",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "my-cases"]
+            }
+          }
+        },
+        {
+          "name": "Get Available Time Slots",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/appointments/available-slots?dentist_id=1&date=2025-10-20&duration=60",
+              "host": ["{{base_url}}"],
+              "path": ["api", "appointments", "available-slots"],
+              "query": [
+                {
+                  "key": "dentist_id",
+                  "value": "1"
+                },
+                {
+                  "key": "date",
+                  "value": "2025-10-20"
+                },
+                {
+                  "key": "duration",
+                  "value": "60"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "item": [
+        {
+          "name": "Get All Services",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/services",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services"]
+            }
+          }
+        },
+        {
+          "name": "Get Service by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/services/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Service",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_name\": \"ฟอกสีฟัน\",\n  \"description\": \"ทำให้ฟันขาวสะอาด\",\n  \"duration_minutes\": 60,\n  \"price\": 3500.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/services",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services"]
+            }
+          }
+        },
+        {
+          "name": "Update Service",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"service_name\": \"ฟอกสีฟัน (แก้ไข)\",\n  \"price\": 4000.00\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/services/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services", "1"]
+            }
+          }
+        },
+        {
+          "name": "Delete Service",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/services/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services", "1"]
+            }
+          }
+        },
+        {
+          "name": "Search Services",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/services/search?name=ฟัน&min_price=100&max_price=1000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services", "search"],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "ฟัน"
+                },
+                {
+                  "key": "min_price",
+                  "value": "100"
+                },
+                {
+                  "key": "max_price",
+                  "value": "1000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Popular Services",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/services/popular?limit=5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "services", "popular"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Treatments",
+      "item": [
+        {
+          "name": "Get All Treatments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/treatments?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Treatment by ID",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/treatments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Create Treatment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"appointment_id\": 1,\n  \"patient_id\": 1,\n  \"service_id\": 1,\n  \"treatment_date\": \"2025-10-15\",\n  \"diagnosis\": \"พบฟันผุเล็กน้อย ตำแหน่งฟันกราม\",\n  \"treatment_provided\": \"ตรวจสุขภาพฟันทั่วไป แนะนำการดูแลฟัน\",\n  \"medications\": \"ไม่มี\",\n  \"cost\": 300.00,\n  \"notes\": \"ผู้ป่วยดูแลฟันดี\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/treatments",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments"]
+            }
+          }
+        },
+        {
+          "name": "Update Treatment",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"diagnosis\": \"พบฟันผุเล็กน้อย ตำแหน่งฟันกราม (แก้ไข)\",\n  \"treatment_provided\": \"ตรวจสุขภาพฟันทั่วไป แนะนำการดูแลฟัน (แก้ไข)\",\n  \"notes\": \"ผู้ป่วยดูแลฟันดี (แก้ไข)\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/treatments/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Patient Treatments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/treatments/patient/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments", "patient", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Dentist Treatments",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/treatments/dentist/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments", "dentist", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Treatment Stats",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/treatments/stats?date_from=2025-10-01&date_to=2025-10-31",
+              "host": ["{{base_url}}"],
+              "path": ["api", "treatments", "stats"],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2025-10-01"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2025-10-31"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "Get All Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/notifications?page=1&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Unread Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/unread",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "unread"]
+            }
+          }
+        },
+        {
+          "name": "Get Recent Notifications",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/recent?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "recent"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mark as Read",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/1/read",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "1", "read"]
+            }
+          }
+        },
+        {
+          "name": "Mark All as Read",
+          "request": {
+            "method": "PUT",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/read-all",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "read-all"]
+            }
+          }
+        },
+        {
+          "name": "Delete Notification",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "1"]
+            }
+          }
+        },
+        {
+          "name": "Get Notification Count",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/notifications/count",
+              "host": ["{{base_url}}"],
+              "path": ["api", "notifications", "count"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Head Dentist Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/head",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "head"]
+            }
+          }
+        },
+        {
+          "name": "Dentist Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/dentist/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "dentist", "1"]
+            }
+          }
+        },
+        {
+          "name": "Patient Dashboard",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/dashboard/patient/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "dashboard", "patient", "1"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Appointment Reports",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reports/appointments?date_from=2025-10-01&date_to=2025-10-31",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "appointments"],
+              "query": [
+                {
+                  "key": "date_from",
+                  "value": "2025-10-01"
+                },
+                {
+                  "key": "date_to",
+                  "value": "2025-10-31"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Revenue Reports",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reports/revenue?year=2025&month=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "revenue"],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "2025"
+                },
+                {
+                  "key": "month",
+                  "value": "10"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Dentist Performance Reports",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/reports/dentist-performance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "reports", "dentist-performance"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
+
+
+
+
+
+
+
+
+
+
+
+
